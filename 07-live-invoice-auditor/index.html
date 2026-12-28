@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>محاكي أداة تدقيق فواتير PDF إلى Excel | عمار زناد</title>
+<style>
+  :root {
+    --bg: #18181b;
+    --card: #27272a;
+    --border: #3f3f46;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --amber: #f59e0b;
+    --amber-dark: #d97706;
+    --red-bg: rgba(239, 68, 68, 0.16);
+    --red: #f87171;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: #111113;
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 20px; color: var(--amber); }
+  header p { font-size: 13px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  button, select {
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.run {
+    background: var(--amber);
+    color: #18181b;
+    border-color: var(--amber);
+    font-weight: 700;
+  }
+  button.run:hover { background: var(--amber-dark); }
+  .wrap { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+  .split { display: grid; grid-template-columns: 1fr 1.35fr; gap: 18px; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .box h2 { font-size: 15.5px; margin-bottom: 12px; color: var(--amber); }
+  .raw-pdf {
+    background: #111113;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    direction: ltr;
+    text-align: left;
+    color: #e4e4e7;
+    white-space: pre-wrap;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; background: #1f1f23; }
+  tr.err td { background: var(--red-bg); }
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .pill.ok { background: var(--green-bg); color: var(--green); }
+  .pill.bad { background: var(--red-bg); color: var(--red); }
+  .summary {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #1f1f23;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>محاكي أداة تدقيق فواتير PDF إلى Excel</h1>
+    <p>تجربة حية: استخراج البنود من نص الفاتورة واكتشاف الفروقات الحسابية تلقائياً</p>
+  </div>
+  <div class="actions">
+    <select id="sampleSelect" onchange="loadSample()">
+      <option value="0">فاتورة #A-204 (بها خطأ حسابي)</option>
+      <option value="1">فاتورة #B-119 (سليمة 100%)</option>
+    </select>
+    <button class="run" onclick="runAudit()">تشغيل التدقيق التلقائي</button>
+    <button onclick="downloadCSV()">تحميل CSV المدقق</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="split">
+    <section class="box">
+      <h2>1. النص الخام المستخرج من PDF</h2>
+      <div class="raw-pdf" id="rawBox"></div>
+    </section>
+
+    <section class="box">
+      <h2>2. الجدول المنظف ونتيجة التدقيق</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>البند</th>
+            <th>الكمية</th>
+            <th>سعر الوحدة</th>
+            <th>المكتوب بالـ PDF</th>
+            <th>الصحيح</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+      <div class="summary" id="auditSummary">اضغط "تشغيل التدقيق التلقائي" لفحص الفاتورة.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+const samples = [
+  {
+    raw: `INVOICE #A-204 | Date: 2026-12-20
+--------------------------------------
+Item: Cloud Server Setup   | Qty: 2 | Unit: 150 | Total: 300
+Item: n8n Workflow Build   | Qty: 3 | Unit: 120 | Total: 390
+Item: API Webhook Support  | Qty: 4 | Unit: 50  | Total: 200`,
+    rows: [
+      { item: "Cloud Server Setup", qty: 2, unit: 150, pdfTotal: 300 },
+      { item: "n8n Workflow Build", qty: 3, unit: 120, pdfTotal: 390 },
+      { item: "API Webhook Support", qty: 4, unit: 50, pdfTotal: 200 }
+    ]
+  },
+  {
+    raw: `INVOICE #B-119 | Date: 2026-12-22
+--------------------------------------
+Item: Python PDF Extractor | Qty: 1 | Unit: 280 | Total: 280
+Item: Excel KPI Dashboard  | Qty: 2 | Unit: 140 | Total: 280`,
+    rows: [
+      { item: "Python PDF Extractor", qty: 1, unit: 280, pdfTotal: 280 },
+      { item: "Excel KPI Dashboard", qty: 2, unit: 140, pdfTotal: 280 }
+    ]
+  }
+];
+
+let lastAudited = [];
+
+function loadSample() {
+  const s = samples[document.getElementById("sampleSelect").value];
+  document.getElementById("rawBox").textContent = s.raw;
+  document.getElementById("auditBody").innerHTML = "";
+  document.getElementById("auditSummary").textContent = 'اضغط "تشغيل التدقيق التلقائي" لفحص الفاتورة.';
+  lastAudited = [];
+}
+
+function runAudit() {
+  const s = samples[document.getElementById("sampleSelect").value];
+  let errors = 0;
+  lastAudited = s.rows.map(r => {
+    const expected = r.qty * r.unit;
+    const mismatch = expected !== r.pdfTotal;
+    if (mismatch) errors++;
+    return { ...r, expected, mismatch };
+  });
+
+  document.getElementById("auditBody").innerHTML = lastAudited.map(r => `
+    <tr class="${r.mismatch ? 'err' : ''}">
+      <td>${r.item}</td>
+      <td>${r.qty}</td>
+      <td>$${r.unit}</td>
+      <td>$${r.pdfTotal}</td>
+      <td><strong>$${r.expected}</strong></td>
+      <td>${r.mismatch ? `<span class="pill bad">فرق $${r.pdfTotal - r.expected}</span>` : `<span class="pill ok">مطابق</span>`}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("auditSummary").innerHTML = errors > 0
+    ? `<span style="color:var(--red);font-weight:700;">تم اكتشاف ${errors} خطأ حسابي تلقائياً!</span><span>جاهز للتصدير مع تظليل الفروقات</span>`
+    : `<span style="color:var(--green);font-weight:700;">الفاتورة مطابقة 100% — 0 أخطاء</span><span>جاهز للتصدير إلى Excel/CSV</span>`;
+}
+
+function downloadCSV() {
+  if (!lastAudited.length) runAudit();
+  const header = "Item,Qty,UnitPrice,PDFTotal,ExpectedTotal,Status\n";
+  const body = lastAudited.map(r => `${r.item},${r.qty},${r.unit},${r.pdfTotal},${r.expected},${r.mismatch ? 'MISMATCH' : 'OK'}`).join("\n");
+  const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "audited_invoice.csv";
+  a.click();
+}
+
+loadSample();
+runAudit();
+</script>
+</body>
+</html>
