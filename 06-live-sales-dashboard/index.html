@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة المبيعات والأداء المالي التفاعلية | عمار زناد</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --border: #dfe7e2;
+    --text: #132a1e;
+    --muted: #5a7165;
+    --emerald: #059669;
+    --emerald-dark: #047857;
+    --emerald-soft: #ecfdf5;
+    --gold: #d97706;
+    --rose: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand h1 { font-size: 20px; color: var(--text); font-weight: 700; }
+  .brand p { font-size: 13px; color: var(--muted); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--emerald);
+    color: #fff;
+    border-color: var(--emerald);
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--emerald-dark); }
+  .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--emerald);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 6px rgba(19, 42, 30, 0.04);
+  }
+  .kpi-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .kpi-val { font-size: 26px; font-weight: 700; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--emerald); margin-top: 4px; font-weight: 600; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(19, 42, 30, 0.04);
+  }
+  .panel h2 { font-size: 16px; margin-bottom: 14px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+  .bars { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 85px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar-track { background: #eaf1ec; height: 12px; border-radius: 999px; overflow: hidden; }
+  .bar-fill { background: linear-gradient(90deg, #10b981, #047857); height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+  th { background: var(--emerald-soft); color: var(--emerald-dark); font-weight: 700; }
+  tr:hover td { background: #fafcfb; }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--emerald-soft);
+    color: var(--emerald-dark);
+  }
+  .badge.warn { background: #fef3c7; color: #b45309; }
+  footer { text-align: center; padding: 20px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>لوحة المبيعات والأداء المحاسبي التفاعلية</h1>
+    <p>معاينة حية تفاعلية — تصفية لحظية للبيانات، حساب الهوامش، وتصدير CSV</p>
+  </div>
+  <div class="controls">
+    <select id="cityFilter">
+      <option value="all">كل المدن</option>
+      <option value="الرياض">الرياض</option>
+      <option value="جدة">جدة</option>
+      <option value="عمّان">عمّان</option>
+      <option value="دبي">دبي</option>
+    </select>
+    <select id="catFilter">
+      <option value="all">كل الفئات</option>
+      <option value="أتمتة وذكاء اصطناعي">أتمتة وذكاء اصطناعي</option>
+      <option value="تحليل بيانات">تحليل بيانات</option>
+      <option value="تطوير واجهات">تطوير واجهات</option>
+    </select>
+    <button class="primary" onclick="exportCSV()">تصدير التقرير CSV</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpis">
+    <div class="kpi-card">
+      <div class="kpi-label">إجمالي الإيرادات</div>
+      <div class="kpi-val" id="kpiRev">$0</div>
+      <div class="kpi-sub" id="kpiOrders">0 طلب</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">إجمالي التكاليف</div>
+      <div class="kpi-val" id="kpiCost">$0</div>
+      <div class="kpi-sub">تكلفة تشغيلية</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">صافي الربح</div>
+      <div class="kpi-val" id="kpiProfit">$0</div>
+      <div class="kpi-sub" id="kpiMargin">هامش ربح 0%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">متوسط قيمة الطلب</div>
+      <div class="kpi-val" id="kpiAvg">$0</div>
+      <div class="kpi-sub">لكل معاملة مكتملة</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <h2>الإيرادات حسب المدينة <span style="font-size:12px;color:var(--muted);">تحديث تلقائي</span></h2>
+      <div class="bars" id="cityBars"></div>
+    </div>
+    <div class="panel">
+      <h2>توزيع الأداء حسب الفئة <span style="font-size:12px;color:var(--muted);">صافي الربح</span></h2>
+      <div class="bars" id="catBars"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>سجل العمليات المفلترة</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>رقم الفاتورة</th>
+            <th>التاريخ</th>
+            <th>المدينة</th>
+            <th>الفئة</th>
+            <th>الإيراد</th>
+            <th>التكلفة</th>
+            <th>صافي الربح</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>نموذج حي تفاعلي من إعداد عمار زناد — بيانات تجريبية لأغراض العرض</footer>
+
+<script>
+const data = [
+  { id: "INV-1041", date: "2026-12-03", city: "الرياض", cat: "أتمتة وذكاء اصطناعي", rev: 1450, cost: 380, status: "مكتمل" },
+  { id: "INV-1042", date: "2026-12-06", city: "جدة", cat: "تحليل بيانات", rev: 820, cost: 210, status: "مكتمل" },
+  { id: "INV-1043", date: "2026-12-09", city: "عمّان", cat: "تطوير واجهات", rev: 640, cost: 160, status: "مكتمل" },
+  { id: "INV-1044", date: "2026-12-12", city: "دبي", cat: "أتمتة وذكاء اصطناعي", rev: 2100, cost: 540, status: "مكتمل" },
+  { id: "INV-1045", date: "2026-12-15", city: "الرياض", cat: "تحليل بيانات", rev: 960, cost: 250, status: "مكتمل" },
+  { id: "INV-1046", date: "2026-12-18", city: "دبي", cat: "تطوير واجهات", rev: 1180, cost: 310, status: "قيد المراجعة" },
+  { id: "INV-1047", date: "2026-12-21", city: "جدة", cat: "أتمتة وذكاء اصطناعي", rev: 1720, cost: 430, status: "مكتمل" },
+  { id: "INV-1048", date: "2026-12-24", city: "عمّان", cat: "تحليل بيانات", rev: 740, cost: 190, status: "مكتمل" }
+];
+
+function getFiltered() {
+  const c = document.getElementById("cityFilter").value;
+  const k = document.getElementById("catFilter").value;
+  return data.filter(r => (c === "all" || r.city === c) && (k === "all" || r.cat === k));
+}
+
+function renderBars(elId, groups, maxVal) {
+  const el = document.getElementById(elId);
+  el.innerHTML = Object.entries(groups).map(([name, val]) => {
+    const pct = maxVal ? Math.round((val / maxVal) * 100) : 0;
+    return `<div class="bar-row">
+      <span>${name}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <strong style="text-align:left">$${val.toLocaleString()}</strong>
+    </div>`;
+  }).join("") || "<p style='color:var(--muted);font-size:13px;'>لا توجد بيانات مطابقة</p>";
+}
+
+function render() {
+  const rows = getFiltered();
+  const rev = rows.reduce((s, r) => s + r.rev, 0);
+  const cost = rows.reduce((s, r) => s + r.cost, 0);
+  const profit = rev - cost;
+  const margin = rev ? ((profit / rev) * 100).toFixed(1) : 0;
+  const avg = rows.length ? Math.round(rev / rows.length) : 0;
+
+  document.getElementById("kpiRev").textContent = "$" + rev.toLocaleString();
+  document.getElementById("kpiOrders").textContent = rows.length + " معاملات";
+  document.getElementById("kpiCost").textContent = "$" + cost.toLocaleString();
+  document.getElementById("kpiProfit").textContent = "$" + profit.toLocaleString();
+  document.getElementById("kpiMargin").textContent = `هامش ربح ${margin}%`;
+  document.getElementById("kpiAvg").textContent = "$" + avg.toLocaleString();
+
+  const byCity = {};
+  const byCat = {};
+  rows.forEach(r => {
+    byCity[r.city] = (byCity[r.city] || 0) + r.rev;
+    byCat[r.cat] = (byCat[r.cat] || 0) + (r.rev - r.cost);
+  });
+  renderBars("cityBars", byCity, Math.max(1, ...Object.values(byCity)));
+  renderBars("catBars", byCat, Math.max(1, ...Object.values(byCat)));
+
+  document.getElementById("txBody").innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.id}</strong></td>
+      <td>${r.date}</td>
+      <td>${r.city}</td>
+      <td>${r.cat}</td>
+      <td>$${r.rev.toLocaleString()}</td>
+      <td>$${r.cost.toLocaleString()}</td>
+      <td><strong>$${(r.rev - r.cost).toLocaleString()}</strong></td>
+      <td><span class="badge ${r.status === 'مكتمل' ? '' : 'warn'}">${r.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+function exportCSV() {
+  const rows = getFiltered();
+  const header = "ID,Date,City,Category,Revenue,Cost,Profit,Status\n";
+  const body = rows.map(r => `${r.id},${r.date},${r.city},${r.cat},${r.rev},${r.cost},${r.rev-r.cost},${r.status}`).join("\n");
+  const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sales_report.csv";
+  a.click();
+}
+
+document.getElementById("cityFilter").addEventListener("change", render);
+document.getElementById("catFilter").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
