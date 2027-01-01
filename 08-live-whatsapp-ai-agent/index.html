@@ -1038,6 +1038,7 @@ function appendMessage(text, sender, options = []) {
 }
 
 let busy = false;
+const msgQueue = [];
 function animatePipeline(touchesCRM, doneCallback) {
   const steps = touchesCRM ? ["n1", "n2", "n3", "n4", "n5"] : ["n1", "n2", "n3", "n5"];
   ["n1", "n2", "n3", "n4", "n5"].forEach(id => {
@@ -1065,9 +1066,6 @@ function animatePipeline(touchesCRM, doneCallback) {
     }, i * 130);
   });
 }
-
-let busy = false;
-const msgQueue = [];
 
 function handleUserSend(text) {
   const clean = (text || "").trim();
