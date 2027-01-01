@@ -3,20 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>محاكي وكيل واتساب بالذكاء الاصطناعي وأتمتة n8n | عمار زناد</title>
+<title>محاكي وكيل واتساب الذكي وأتمتة n8n | عمار زناد</title>
 <style>
   :root {
-    --bg: #eef4f2;
+    --bg: #edf3f1;
     --surface: #ffffff;
-    --border: #d4e2dd;
-    --text: #102a24;
-    --muted: #527068;
+    --border: #d3e1dc;
+    --text: #0f2922;
+    --muted: #537067;
     --teal: #0d9488;
     --teal-dark: #0f766e;
-    --wa-bg: #efeae2;
+    --teal-soft: #ccfbf1;
+    --wa-header: #075e54;
+    --wa-bg: #eae6df;
     --wa-in: #ffffff;
     --wa-out: #d9fdd3;
-    --node-bg: #f8fbfa;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -28,81 +31,153 @@
   header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 16px 26px;
+    padding: 14px 24px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
   }
-  header h1 { font-size: 19px; color: var(--teal-dark); }
-  header p { font-size: 13px; color: var(--muted); }
+  .title-wrap h1 { font-size: 19px; color: var(--teal-dark); font-weight: 700; }
+  .title-wrap p { font-size: 12.5px; color: var(--muted); }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pill-live {
-    background: #ccfbf1;
+    background: var(--teal-soft);
     color: var(--teal-dark);
     font-size: 12px;
     font-weight: 700;
     padding: 5px 12px;
     border-radius: 999px;
   }
-  .layout {
-    max-width: 1200px;
-    margin: 22px auto;
-    padding: 0 18px;
-    display: grid;
-    grid-template-columns: 1.05fr 1.15fr;
-    gap: 18px;
+  .btn-outline {
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
   }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .btn-outline:hover { background: #f8fafc; border-color: var(--teal); }
+
+  .layout {
+    max-width: 1260px;
+    margin: 18px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 3px 10px rgba(16, 42, 36, 0.05);
+    box-shadow: 0 4px 14px rgba(15, 41, 34, 0.06);
   }
+
+  /* WhatsApp Panel */
   .wa-head {
-    background: #075e54;
+    background: var(--wa-header);
     color: #fff;
     padding: 12px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .wa-head strong { font-size: 15px; }
-  .wa-head span { font-size: 12px; opacity: 0.85; }
+  .wa-profile { display: flex; align-items: center; gap: 10px; }
+  .wa-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #128c7e;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px;
+    border: 2px solid rgba(255,255,255,0.25);
+  }
+  .wa-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .verified-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: #25d366; color: #075e54; font-size: 10px; font-weight: 900;
+  }
+  .wa-status { font-size: 11.5px; color: #cbece6; }
+
   .chat-box {
-    background: var(--wa-bg);
-    height: 360px;
+    background-color: var(--wa-bg);
+    background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 0);
+    background-size: 18px 18px;
+    height: 430px;
     overflow-y: auto;
     padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 9px;
   }
+  .msg-wrap { display: flex; flex-direction: column; max-width: 86%; }
+  .msg-wrap.user { align-self: flex-start; }
+  .msg-wrap.bot { align-self: flex-end; }
+
   .msg {
-    max-width: 82%;
-    padding: 9px 13px;
+    padding: 8px 12px;
     border-radius: 10px;
     font-size: 13.5px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.09);
     white-space: pre-line;
+    word-break: break-word;
   }
-  .msg.user { align-self: flex-start; background: var(--wa-out); border-top-right-radius: 2px; }
-  .msg.bot { align-self: flex-end; background: var(--wa-in); border-top-left-radius: 2px; }
-  .msg time { display: block; font-size: 10.5px; color: #667781; margin-top: 4px; text-align: left; }
-  .quick-btns {
-    padding: 10px 12px;
-    background: #f7faf9;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
+  .msg-wrap.user .msg { background: var(--wa-out); border-top-right-radius: 2px; }
+  .msg-wrap.bot .msg { background: var(--wa-in); border-top-left-radius: 2px; }
+  .msg-meta {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 4px; font-size: 10.5px; color: #667781; margin-top: 3px;
   }
-  .quick-btns button {
+  .ticks { color: #53bdeb; font-weight: 700; letter-spacing: -2px; font-size: 11.5px; }
+
+  .inline-options {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    justify-content: flex-end;
+  }
+  .inline-options button {
     font-family: inherit;
     font-size: 12px;
-    padding: 6px 11px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #b2dfdb;
+    background: #ffffff;
+    color: #075e54;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .inline-options button:hover { background: #e0f2f1; }
+
+  .typing-indicator {
+    align-self: flex-end;
+    background: var(--wa-in);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    display: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+
+  .scenarios {
+    padding: 9px 12px;
+    background: #f8fbfa;
+    border-top: 1px solid var(--border);
+  }
+  .scenarios-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quick-btns button {
+    font-family: inherit;
+    font-size: 11.5px;
+    padding: 5px 10px;
     border-radius: 999px;
     border: 1px solid var(--teal);
     background: #fff;
@@ -110,210 +185,955 @@
     cursor: pointer;
     font-weight: 600;
   }
-  .quick-btns button:hover { background: #ccfbf1; }
+  .quick-btns button:hover { background: var(--teal-soft); }
+
   .chat-input {
     display: flex;
     gap: 8px;
     padding: 10px 12px;
-    background: #fff;
+    background: #f0f2f5;
     border-top: 1px solid var(--border);
   }
   .chat-input input {
     flex: 1;
     font-family: inherit;
     font-size: 13.5px;
-    padding: 9px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    padding: 9px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    background: #fff;
     outline: none;
   }
+  .chat-input input:focus { border-color: var(--teal); }
   .chat-input button {
     font-family: inherit;
-    background: var(--teal);
+    background: var(--wa-header);
     color: #fff;
     border: none;
-    padding: 9px 16px;
-    border-radius: 8px;
+    padding: 9px 18px;
+    border-radius: 20px;
     font-weight: 600;
     cursor: pointer;
   }
+  .chat-input button:hover { background: #064e46; }
+
+  /* Right Panel: n8n + Payload + CRM */
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
   .panel-body { padding: 18px; }
-  .panel-body h2 { font-size: 15.5px; color: var(--teal-dark); margin-bottom: 12px; }
+  .sec-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .sec-head h2 { font-size: 15.5px; color: var(--teal-dark); }
+  .state-badge {
+    font-size: 11.5px; padding: 3px 10px; border-radius: 999px;
+    background: #f1f5f9; color: #334155; font-weight: 600;
+  }
+
   .pipeline {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 8px;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
-  @media (max-width: 560px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
   .node {
-    background: var(--node-bg);
+    background: #f8fbfa;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 8px;
+    padding: 10px 6px;
     text-align: center;
     font-size: 12px;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
   }
   .node.active {
     border-color: var(--teal);
-    background: #ccfbf1;
+    background: var(--teal-soft);
     font-weight: 700;
     transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(13, 148, 136, 0.18);
   }
-  .node small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .node.done {
+    border-color: #86efac;
+    background: #f0fdf4;
+  }
+  .node small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 3px; }
+
+  .json-box {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    max-height: 155px;
+    overflow-y: auto;
+    line-height: 1.45;
+  }
+
+  .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--border); }
-  th { background: #f0fdfa; color: var(--teal-dark); font-weight: 700; }
-  .status-ok {
-    background: #dcfce7;
-    color: #166534;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
+  th, td { padding: 10px; text-align: right; border-bottom: 1px solid var(--border); }
+  th { background: #f0fdfa; color: var(--teal-dark); font-weight: 700; white-space: nowrap; }
+  tr.highlight-new { animation: flashRow 1.4s ease; }
+  @keyframes flashRow {
+    0% { background-color: #ccfbf1; }
+    100% { background-color: transparent; }
   }
+  .badge-st {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+  }
+  .st-confirmed { background: #dcfce7; color: #166534; }
+  .st-updated { background: #dbeafe; color: #1e40af; }
+  .st-cancelled { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
+
   footer { text-align: center; padding: 16px; font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
 <body>
 
 <header>
-  <div>
+  <div class="title-wrap">
     <h1>محاكي وكيل واتساب بالذكاء الاصطناعي وأتمتة n8n</h1>
-    <p>تجربة حية: أرسل رسالة عميل وشاهد رد الذكاء الاصطناعي وتنفيذ مسار n8n وتسجيل الحجز تلقائياً</p>
+    <p>نظام محادثة ذكي متعدد الخطوات: حجز، فحص تعارض المواعيد، تعديل، إلغاء، وتحديث لحظي لقاعدة البيانات</p>
   </div>
-  <span class="pill-live">● محاكاة حية متصلة</span>
+  <div class="header-actions">
+    <button class="btn-outline" onclick="exportBookingsCSV()">تصدير الحجوزات CSV</button>
+    <button class="btn-outline" onclick="resetSimulator()">إعادة ضبط المحادثة</button>
+    <span class="pill-live">● WhatsApp Cloud API + n8n</span>
+  </div>
 </header>
 
 <main class="layout">
+  <!-- Left: WhatsApp Simulator -->
   <section class="card">
     <div class="wa-head">
-      <div>
-        <strong>المساعد الذكي — عيادة الشفاء</strong>
-        <div style="font-size:11.5px;opacity:0.85;">متصل عبر WhatsApp Cloud API</div>
+      <div class="wa-profile">
+        <div class="wa-avatar">ش</div>
+        <div>
+          <div class="wa-name">عيادة الشفاء التخصصية <span class="verified-badge">✓</span></div>
+          <div class="wa-status" id="waStatus">متصل الآن • رد آلي ذكي 24/7</div>
+        </div>
       </div>
-      <span>تلقائي 24/7</span>
+      <span style="font-size:11.5px;opacity:0.85;">Cloud API</span>
     </div>
-    <div class="chat-box" id="chatBox"></div>
-    <div class="quick-btns">
-      <button onclick="sendQuick('السلام عليكم، عايز أعرف مواعيد العمل؟')">مواعيد العمل؟</button>
-      <button onclick="sendQuick('احجز لي موعد كشف غداً الساعة 5 مساءً باسم أحمد')">حجز موعد غداً 5م</button>
-      <button onclick="sendQuick('كم سعر الكشف؟')">سعر الكشف؟</button>
-      <button onclick="sendQuick('عايز ألغي أو أعدل موعدي')">تعديل موعد</button>
+
+    <div class="chat-box" id="chatBox">
+      <div class="typing-indicator" id="typingIndicator">المساعد الذكي يكتب الآن...</div>
     </div>
+
+    <div class="scenarios">
+      <div class="scenarios-label">اختبر سيناريوهات حقيقية بنقرة واحدة أو اكتب بحرية:</div>
+      <div class="quick-btns">
+        <button onclick="sendQuick('احجز موعد علاج طبيعي غداً الساعة 5 مساءً باسم عمار زناد')">حجز كامل برسالة واحدة</button>
+        <button onclick="sendQuick('عايز أحجز موعد كشف')">حجز خطوة بخطوة</button>
+        <button onclick="sendQuick('احجز موعد باطنية اليوم الساعة 6:30 مساءً باسم كريم')">اختبار تعارض موعد</button>
+        <button onclick="sendQuick('عايز أعدل موعد سارة محمود')">تعديل موعد</button>
+        <button onclick="sendQuick('إلغاء موعد')">إلغاء حجز</button>
+        <button onclick="sendQuick('كم سعر الكشف ومواعيد العمل؟')">الأسعار والدوام</button>
+      </div>
+    </div>
+
     <form class="chat-input" onsubmit="event.preventDefault(); sendTyped();">
-      <input id="msgInput" type="text" placeholder="اكتب رسالة عميل هنا..." />
+      <input id="msgInput" type="text" autocomplete="off" placeholder="اكتب رسالتك بحرية (مثال: اسمي عمار، عايز أحجز...)" />
       <button type="submit">إرسال</button>
     </form>
   </section>
 
-  <section class="card">
-    <div class="panel-body">
-      <h2>1. مسار الأتمتة الحي (n8n Execution Flow)</h2>
-      <div class="pipeline">
-        <div class="node" id="n1">Webhook<small>استقبال واتساب</small></div>
-        <div class="node" id="n2">LLM Agent<small>فهم نية العميل</small></div>
-        <div class="node" id="n3">Calendar / Sheet<small>فحص وتسجيل الموعد</small></div>
-        <div class="node" id="n4">WhatsApp Reply<small>إرسال التأكيد</small></div>
+  <!-- Right: n8n Flow + Payload + CRM -->
+  <div class="right-col">
+    <section class="card">
+      <div class="panel-body">
+        <div class="sec-head">
+          <h2>1. مسار التنفيذ الفوري في n8n (Workflow Execution)</h2>
+          <span class="state-badge" id="convStateBadge">الحالة: جاهز لاستقبال رسالة</span>
+        </div>
+        <div class="pipeline">
+          <div class="node" id="n1">1. Webhook<small>استقبال الرسالة</small></div>
+          <div class="node" id="n2">2. AI Agent<small>تحليل النية والبيانات</small></div>
+          <div class="node" id="n3">3. Rules &amp; Slots<small>الدوام ومنع التعارض</small></div>
+          <div class="node" id="n4">4. Google Sheets<small>تحديث السجل</small></div>
+          <div class="node" id="n5">5. WhatsApp API<small>إرسال الرد التفاعلي</small></div>
+        </div>
+        <div class="json-box" id="jsonInspector">// سجل بيانات n8n الحي سيظهر هنا مع كل رسالة...</div>
       </div>
+    </section>
 
-      <h2>2. سجل الحجوزات المحدّث تلقائياً (Google Sheets / CRM)</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>العميل</th>
-            <th>الطلب</th>
-            <th>الموعد</th>
-            <th>الحالة</th>
-          </tr>
-        </thead>
-        <tbody id="crmBody">
-          <tr>
-            <td>سارة محمود</td>
-            <td>استشارة باطنية</td>
-            <td>اليوم 6:30 م</td>
-            <td><span class="status-ok">مؤكد</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <section class="card">
+      <div class="panel-body">
+        <div class="sec-head">
+          <h2>2. قاعدة بيانات المواعيد الحية (Google Sheets / CRM)</h2>
+          <span class="state-badge" id="crmCountBadge">2 مواعيد مؤكدة</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الحجز</th>
+                <th>اسم المريض</th>
+                <th>القسم / الخدمة</th>
+                <th>اليوم والوقت</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="crmBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 
-<footer>نموذج حي تفاعلي لأتمتة خدمة العملاء عبر WhatsApp Cloud API + n8n — إعداد عمار زناد</footer>
+<footer>بناء وتطوير: عمار زناد — نموذج تفاعلي حي يحاكي ربط WhatsApp Cloud API مع n8n وGoogle Sheets</footer>
 
 <script>
-const chatBox = document.getElementById("chatBox");
-const crmBody = document.getElementById("crmBody");
+// ==================== CORE CONVERSATIONAL ENGINE ====================
+const INITIAL_BOOKINGS = [
+  { id: "BK-101", name: "سارة محمود", service: "استشارة باطنية", day: "اليوم", time: "6:30 م", status: "confirmed" },
+  { id: "BK-102", name: "مازن الكيلاني", service: "علاج طبيعي", day: "غداً", time: "4:00 م", status: "confirmed" }
+];
 
-function nowTime() {
-  const d = new Date();
-  return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+let bookings = [];
+let bookingSeq = 103;
+
+let convState = {
+  mode: "idle", // idle | booking | cancelling | rescheduling | confirm_start_booking
+  draft: { service: null, day: null, time: null, name: null },
+  targetBookingId: null,
+  awaiting: null // service | slot | name | target_booking | new_slot | yes_no_book
+};
+
+function toEnglishDigits(str) {
+  return str
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
 }
 
-function addMsg(text, who) {
-  const div = document.createElement("div");
-  div.className = "msg " + who;
-  div.innerHTML = `${text}<time>${nowTime()}</time>`;
-  chatBox.appendChild(div);
+function normalizeAr(str) {
+  return toEnglishDigits(str)
+    .replace(/[\u064B-\u065F\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[؟?!.,،؛]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+// Extract specialty/service
+function extractService(norm) {
+  if (/علاج طبيعي|تاهيل|فيزيو|طبيعي|physiotherapy|physio/.test(norm)) return "علاج طبيعي";
+  if (/اسنان|ضرس|تقويم|تنظيف اسنان|dental|dentist/.test(norm)) return "طب الأسنان";
+  if (/باطنيه|باطنه|معده|قولون|internal/.test(norm)) return "استشارة باطنية";
+  if (/جلديه|بشره|ليزر|derma/.test(norm)) return "الجلدية والليزر";
+  if (/عظام|مفاصل|ركبه|ظهر|ortho/.test(norm)) return "جراحة العظام والمفاصل";
+  if (/كشف عام|طبيب عام|استشاره عامه|فحص عام|general/.test(norm)) return "كشف عام";
+  return null;
+}
+
+// Extract day (including Friday check) — note: JS \b does not work on Arabic Unicode, use (^|\s)...(?=$|\s)
+function extractDay(norm) {
+  if (/(?:^|\s)(الجمعه|جمعه|friday)(?=$|\s)/.test(norm)) return { day: "الجمعة", closed: true };
+  if (/(?:^|\s)(بعد غد|بعد بكره|بعد باجر)(?=$|\s)/.test(norm)) return { day: "بعد غد", closed: false };
+  if (/(?:^|\s)(غدا|بكره|باجر|بكري|tomorrow)(?=$|\s)/.test(norm)) return { day: "غداً", closed: false };
+  if (/(?:^|\s)(اليوم|النهارده|انهارده|هسا|today)(?=$|\s)/.test(norm)) return { day: "اليوم", closed: false };
+  const days = [
+    { rx: /(?:^|\s)(السبت|سبت|saturday)(?=$|\s)/, label: "السبت" },
+    { rx: /(?:^|\s)(الاحد|احد|حد|sunday)(?=$|\s)/, label: "الأحد" },
+    { rx: /(?:^|\s)(الاثنين|اثنين|الاتنين|اتنين|monday)(?=$|\s)/, label: "الإثنين" },
+    { rx: /(?:^|\s)(الثلاثاء|ثلاثاء|التلات|تلات|tuesday)(?=$|\s)/, label: "الثلاثاء" },
+    { rx: /(?:^|\s)(الاربعاء|اربعاء|الاربع|اربع|wednesday)(?=$|\s)/, label: "الأربعاء" },
+    { rx: /(?:^|\s)(الخميس|خميس|thursday)(?=$|\s)/, label: "الخميس" }
+  ];
+  for (const d of days) {
+    if (d.rx.test(norm)) return { day: d.label, closed: false };
+  }
+  const dateMatch = norm.match(/(?:^|\s)(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?=$|\s)/);
+  if (dateMatch) return { day: dateMatch[1], closed: false };
+  return null;
+}
+
+// Extract time & validate clinic working hours (10:00 AM - 9:00 PM)
+function extractTime(norm) {
+  // Avoid matching phone numbers (07xxxxxxxx / 05xxxxxxxx) or booking IDs (bk-101)
+  const cleanedForTime = norm
+    .replace(/bk-\d+/gi, " ")
+    .replace(/\b0\d{7,14}\b/g, " ")
+    .replace(/\d{1,2}\/\d{1,2}(?:\/\d{2,4})?/g, " ");
+
+  const m = cleanedForTime.match(/(?:(?:الساعه|ساعه|وقت|at)\s*)?(\d{1,2})(?::(\d{2}))?\s*(ونصف|ونص)?\s*(صباحا|صباح|ص|الفجر|فجرا|مساء|مساءا|م|بالليل|ليلا|العصر|الظهر|ظهرا|عصرا|am|pm)?(?=$|\s)/);
+  if (!m) return null;
+
+  let hr = parseInt(m[1], 10);
+  const hasKeywordPrefix = /(?:الساعه|ساعه|وقت|at)\s*\d{1,2}/.test(m[0]);
+  const hasColonOrHalf = Boolean(m[2] || m[3]);
+  const hasPeriod = Boolean(m[4]);
+  const hasTimeContext = hasKeywordPrefix || hasColonOrHalf || hasPeriod;
+
+  if (!hasTimeContext) {
+    if (convState.awaiting !== "slot" && convState.awaiting !== "new_slot") return null;
+  }
+  if (hr > 24 || hr === 0) return null;
+
+  let mins = m[2] ? parseInt(m[2], 10) : (m[3] ? 30 : 0);
+  if (mins >= 60) mins = 0;
+  const periodWord = m[4] || "";
+
+  let hour24 = hr;
+  if (/^(الفجر|فجرا)$/.test(periodWord)) {
+    hour24 = hr === 12 ? 0 : hr;
+  } else if (/^(صباحا|صباح|ص|am)$/.test(periodWord)) {
+    hour24 = hr === 12 ? 0 : hr;
+  } else if (/^(مساء|مساءا|م|العصر|عصرا|بالليل|ليلا|pm)$/.test(periodWord)) {
+    hour24 = hr < 12 ? hr + 12 : hr;
+  } else if (/^(الظهر|ظهرا)$/.test(periodWord)) {
+    hour24 = hr === 12 ? 12 : (hr < 12 ? hr + 12 : hr);
+  } else {
+    if (hr >= 13 && hr <= 23) hour24 = hr;
+    else if (hr === 10 || hr === 11) hour24 = hr;
+    else if (hr === 12) hour24 = 12;
+    else if (hr >= 1 && hr <= 9) hour24 = hr + 12;
+  }
+
+  const inHours = (hour24 >= 10 && (hour24 < 21 || (hour24 === 21 && mins === 0)));
+  const dispHr = hour24 > 12 ? hour24 - 12 : (hour24 === 0 ? 12 : hour24);
+  const dispPeriod = hour24 >= 12 ? "م" : "ص";
+  const dispMin = mins === 0 ? "00" : (mins < 10 ? "0" + mins : "" + mins);
+  return {
+    formatted: `${dispHr}:${dispMin} ${dispPeriod}`,
+    hour24,
+    inHours
+  };
+}
+
+// Reserved / non-name tokens so we NEVER mistake commands, greetings, days, or "نعم" for a client's name
+const NON_NAME_WORDS = new Set([
+  "نعم", "اه", "ايه", "ايوا", "ايوه", "اكيد", "تمام", "ماشي", "اوك", "اوكي", "طبعا", "ياريت", "حاضر", "موافق", "yes", "ok", "okay", "sure",
+  "لا", "لأ", "كلا", "مش", "ما", "الغي", "الغاء", "كنسل", "تراجع", "خلاص", "تعديل", "تغيير", "تاجيل", "موعد", "حجز", "احجز", "عايز", "اريد", "ابغي", "ابغى", "بدي",
+  "مرحبا", "اهلا", "هلا", "هاي", "شكرا", "تسلم", "الو", "hello", "hi",
+  "كشف", "علاج", "طبيعي", "اسنان", "باطنيه", "جلديه", "عظام", "عام", "استشاره",
+  "اليوم", "غدا", "بكره", "باجر", "السبت", "الاحد", "الاثنين", "الثلاثاء", "الاربعاء",
+  "سعر", "اسعار", "كم", "بكام", "مواعيد", "الدوام", "العمل", "موقع", "عنوان", "موظف"
+]);
+
+const GREETING_PHRASES = new Set([
+  "السلام عليكم", "وعليكم السلام", "صباح الخير", "مساء الخير", "صباح النور", "مساء النور", "يعطيك العافيه"
+]);
+
+function cleanCandidateName(raw) {
+  if (!raw) return null;
+  let s = toEnglishDigits(raw)
+    .replace(/[<>]/g, " ")
+    .replace(/(?:^|\s)(?:جوال|موبايل|هاتف|تليفون|رقم|07\d{8}|05\d{8}|\+?\d{7,15}).*$/i, "")
+    .replace(/(?:^|\s)(?:وعايز|وعاوز|واريد|وأريد|وبدي|وابغي|وابغى|ومحتاج|عايز|عاوز|اريد|أريد|بدي|ابغى|ابغي|محتاج|احجز|حجز|موعد|يوم|اليوم|غدا|غداً|بكره|بكرة|بعد غد|الساعه|الساعة|ساعه|ساعة|قسم|تخصص|عياده|عيادة|لعياده|لعيادة|في|على|عشان|علشان)(?=$|\s).*$/i, "")
+    .replace(/[،,.؟?!:;]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!s || s.length < 2 || /\d/.test(s)) return null;
+  const fullNorm = normalizeAr(s);
+  if (GREETING_PHRASES.has(fullNorm)) return null;
+  if (/^(السلام|صباح الخير|مساء الخير)/.test(fullNorm)) return null;
+
+  const words = s.split(" ").filter(Boolean);
+  if (words.length === 0 || words.length > 4) return null;
+
+  const normWords = words.map(w => normalizeAr(w));
+  if (normWords.every(w => NON_NAME_WORDS.has(w))) return null;
+  if (NON_NAME_WORDS.has(normWords[0])) return null;
+  if (words.length === 1 && ["الخميس", "خميس", "الجمعه", "جمعه", "سلام", "صباح", "مساء"].includes(normWords[0])) return null;
+  return words.slice(0, 3).join(" ");
+}
+
+function extractExplicitName(originalText) {
+  const patterns = [
+    /(?:باسم|إسمي|اسمي|الاسم|انا اسمي|أنا اسمي|معك|معاك|للمريض|لـ)\s*[:\-]?\s*([^\d،,.؟?!\n]+)/i,
+    /(?:^|\s)(?:انا|أنا)\s+([^\d،,.؟?!\n]+)/i
+  ];
+  for (const rx of patterns) {
+    const m = originalText.match(rx);
+    if (m && m[1]) {
+      const firstNorm = normalizeAr(m[1].trim().split(/\s+/)[0] || "");
+      if (["عايز", "عاوز", "اريد", "ابغي", "بدي", "محتاج", "حجز", "بسال", "عندي"].includes(firstNorm)) continue;
+      const cand = cleanCandidateName(m[1]);
+      if (cand) return cand;
+    }
+  }
+  return null;
+}
+
+function extractBookingReference(originalText, norm) {
+  const idMatch = toEnglishDigits(originalText).match(/#?(BK-\d{3}|\b10\d\b)/i);
+  if (idMatch) {
+    const code = idMatch[1].toUpperCase().startsWith("BK-") ? idMatch[1].toUpperCase() : "BK-" + idMatch[1];
+    const found = bookings.find(b => b.id === code && b.status !== "cancelled");
+    if (found) return found;
+  }
+  // Search if any active booking's patient name (or first name) is mentioned in the message
+  for (const b of bookings) {
+    if (b.status === "cancelled") continue;
+    const fullNorm = normalizeAr(b.name);
+    const firstNorm = fullNorm.split(" ")[0];
+    if (fullNorm && norm.includes(fullNorm)) return b;
+    if (firstNorm && firstNorm.length >= 3 && new RegExp(`(?:^|\\s)${firstNorm}(?:$|\\s)`).test(norm)) return b;
+  }
+  return null;
+}
+
+function hasSlotConflict(day, timeFormatted, excludeId = null) {
+  return bookings.find(b =>
+    b.status !== "cancelled" &&
+    b.id !== excludeId &&
+    normalizeAr(b.day) === normalizeAr(day) &&
+    b.time === timeFormatted
+  );
+}
+
+function suggestAlternativeSlots(day) {
+  const candidates = ["11:00 ص", "1:30 م", "4:30 م", "5:30 م", "7:00 م", "8:00 م"];
+  return candidates.filter(t => !hasSlotConflict(day, t)).slice(0, 3);
+}
+
+function isAffirmative(norm) {
+  return /^(نعم|اه|ايه|ايوا|ايوه|اكيد|تمام|ماشي|طبعا|ياريت|يا ريت|موافق|تفضل|احجز|ابدا|yes|sure|ok|okay)$/.test(norm);
+}
+
+function isNegativeOrAbort(norm) {
+  return /^(لا|لأ|كلا|خلاص|تراجع|مش عايز|ما بدي|انسى|توقف|خروج|no|stop)$/.test(norm);
+}
+
+// Main message processor — returns { reply, options, log }
+function processMessage(rawText) {
+  const text = rawText.trim();
+  const norm = normalizeAr(text);
+  const t0 = performance.now();
+
+  // 0. Abort active multi-step flow if user says "خلاص / تراجع / لا"
+  if (convState.mode !== "idle" && isNegativeOrAbort(norm)) {
+    const prevMode = convState.mode;
+    convState = { mode: "idle", draft: { service: null, day: null, time: null, name: null }, targetBookingId: null, awaiting: null };
+    return {
+      reply: "تم إيقاف العملية الحالية بناءً على طلبك. كيف يمكنني مساعدتك في شيء آخر؟",
+      options: ["حجز موعد جديد", "الأسعار والتخصصات", "مواعيد العمل"],
+      log: { intent: "flow_aborted", previous_mode: prevMode, status: "RESET_TO_IDLE", latency_ms: Math.round(performance.now() - t0) + 180 }
+    };
+  }
+
+  // 1. Handle yes/no when awaiting confirmation to start booking
+  if (convState.awaiting === "yes_no_book" && isAffirmative(norm)) {
+    convState.mode = "booking";
+    convState.awaiting = "service";
+    return {
+      reply: "ممتاز! اختر القسم أو التخصص المطلوب لحجز موعدك:",
+      options: ["علاج طبيعي", "استشارة باطنية", "طب الأسنان", "كشف عام"],
+      log: { intent: "confirm_start_booking", next_step: "ask_service", status: "AWAITING_SERVICE" }
+    };
+  }
+
+  // 2. Detect global intents (can even interrupt or trigger directly)
+  const wantsCancel = /(الغاء|الغي|حذف|كنسل|cancel)/.test(norm) && !/تعديل|تغيير/.test(norm);
+  const wantsReschedule = /(تعديل|عدل|تغيير|غير|تاجيل|اجل|نقل|reschedule)/.test(norm);
+  const wantsLookup = /(استعلام عن حجز|استعلام عن موعد|متي موعدي|تفاصيل حجزي|فحص حجز|رقمي)/.test(norm);
+  const wantsHuman = /(موظف|بشري|خدمه العملاء|خدمه عملاء|اتكلم مع حد|شكوي|طوارئ|human|agent)/.test(norm);
+  const asksPrices = /(سعر|اسعار|بكام|كم الكشف|تكلفه|رسوم|تامين|التامين|price|cost)/.test(norm);
+  const asksHours = /(مواعيد العمل|اوقات العمل|ساعات العمل|الدوام|فاتحين|متي تفتح|ايام العمل|موقع|عنوان|فين مكانكم|وين موقعكم)/.test(norm);
+  const wantsBookKeyword = /(احجز|حجز|موعد جديد|عايز موعد|اريد موعد|ابغي موعد|بدي موعد|كشف جديد|book)/.test(norm);
+
+  // Human agent handover
+  if (wantsHuman) {
+    convState = { mode: "idle", draft: { service: null, day: null, time: null, name: null }, targetBookingId: null, awaiting: null };
+    return {
+      reply: "تم تحويل محادثتك وتنبيه موظف الاستقبال عبر نظام العيادة الداخلي، وسيتواصل معك خلال دقائق.\n\nإذا أردت متابعة الحجز الآلي في أي وقت، اختر أحد الخيارات أدناه:",
+      options: ["حجز موعد جديد", "الأسعار والتخصصات"],
+      log: { intent: "human_handover", action: "SLACK_AND_CRM_ALERT_SENT", status: "ESCALATED" }
+    };
+  }
+
+  // FAQ: Prices & Hours combined or separate (when not mid-slot entry)
+  if ((asksPrices || asksHours) && !wantsBookKeyword && !wantsCancel && !wantsReschedule) {
+    const parts = [];
+    if (asksHours) {
+      parts.push("📍 مواعيد العمل والموقع:\n• يومياً من السبت إلى الخميس: 10:00 صباحاً حتى 9:00 مساءً (الجمعة عطلة).\n• العنوان: عمّان — الدوار السابع، مجمع الشفاء الطبي، الطابق الثاني.");
+    }
+    if (asksPrices) {
+      parts.push("💳 رسوم الكشف والتأمين:\n• كشف عام: 20 د.أ\n• علاج طبيعي وتأهيل / باطنية / جلدية: 25 د.أ\n• طب الأسنان: 20 د.أ (شاملة المراجعة خلال 7 أيام)\n• نقبل بطاقات التأمين الطبي المعتمدة.");
+    }
+    parts.push("هل ترغب في حجز موعد الآن؟");
+    convState.awaiting = "yes_no_book";
+    return {
+      reply: parts.join("\n\n"),
+      options: ["نعم، احجز موعد", "تعديل موعد", "إلغاء موعد"],
+      log: { intent: asksPrices && asksHours ? "faq_prices_and_hours" : (asksPrices ? "faq_prices" : "faq_hours"), status: "ANSWERED" }
+    };
+  }
+
+  // Cancel Flow (trigger or continuation)
+  if (wantsCancel || convState.mode === "cancelling") {
+    convState.mode = "cancelling";
+    const ref = extractBookingReference(text, norm);
+    if (!ref) {
+      const activeList = bookings.filter(b => b.status !== "cancelled");
+      if (activeList.length === 0) {
+        convState = { mode: "idle", draft: {}, targetBookingId: null, awaiting: null };
+        return {
+          reply: "لا توجد أي مواعيد نشطة مسجلة حالياً لإلغائها. هل تود حجز موعد جديد؟",
+          options: ["حجز موعد جديد"],
+          log: { intent: "cancel_appointment", status: "NO_ACTIVE_BOOKINGS" }
+        };
+      }
+      convState.awaiting = "target_booking";
+      return {
+        reply: "لإلغاء الموعد، من فضلك اختر الحجز أو اكتب اسم المريض أو رقم الحجز (مثال: " + activeList[0].name + " أو " + activeList[0].id + "):",
+        options: activeList.slice(0, 3).map(b => `إلغاء موعد ${b.name}`),
+        log: { intent: "cancel_appointment", step: "ask_booking_ref", active_count: activeList.length }
+      };
+    }
+    ref.status = "cancelled";
+    const cancelledCopy = { ...ref };
+    convState = { mode: "idle", draft: { service: null, day: null, time: null, name: null }, targetBookingId: null, awaiting: "yes_no_book" };
+    renderCRM(cancelledCopy.id);
+    return {
+      reply: `تم إلغاء الحجز رقم #${cancelledCopy.id} الخاص بـ (${cancelledCopy.name} — ${cancelledCopy.service}، ${cancelledCopy.day} ${cancelledCopy.time}) وإتاحة الموعد في الجدول.\n\nهل ترغب في حجز موعد بديل؟`,
+      options: ["نعم، احجز موعد", "مواعيد العمل"],
+      log: { intent: "cancel_appointment", booking_id: cancelledCopy.id, patient: cancelledCopy.name, crm_action: "STATUS_SET_CANCELLED" }
+    };
+  }
+
+  // Reschedule Flow (trigger or continuation)
+  if (wantsReschedule || convState.mode === "rescheduling") {
+    convState.mode = "rescheduling";
+    if (!convState.targetBookingId) {
+      const ref = extractBookingReference(text, norm);
+      if (!ref) {
+        const activeList = bookings.filter(b => b.status !== "cancelled");
+        if (activeList.length === 0) {
+          convState = { mode: "idle", draft: {}, targetBookingId: null, awaiting: null };
+          return {
+            reply: "لا توجد حجوزات نشطة حالياً لتعديلها. هل تحب حجز موعد جديد؟",
+            options: ["حجز موعد جديد"],
+            log: { intent: "reschedule_appointment", status: "NO_ACTIVE_BOOKINGS" }
+          };
+        }
+        convState.awaiting = "target_booking";
+        return {
+          reply: "لتعديل الموعد، اختر اسم صاحب الحجز أو اكتب رقم الحجز:",
+          options: activeList.slice(0, 3).map(b => `تعديل موعد ${b.name}`),
+          log: { intent: "reschedule_appointment", step: "ask_booking_ref" }
+        };
+      }
+      convState.targetBookingId = ref.id;
+    }
+
+    const target = bookings.find(b => b.id === convState.targetBookingId);
+    const dayObj = extractDay(norm);
+    const timeObj = extractTime(norm);
+
+    if (dayObj && dayObj.closed) {
+      convState.awaiting = "new_slot";
+      return {
+        reply: "العيادة في عطلة يوم الجمعة. اختر يوماً من السبت إلى الخميس مع الساعة المناسبة:",
+        options: ["السبت الساعة 5 مساءً", "الأحد الساعة 6 مساءً", "غداً الساعة 4:30 مساءً"],
+        log: { intent: "reschedule_appointment", validation: "REJECTED_FRIDAY_CLOSED", booking_id: target.id }
+      };
+    }
+    if (timeObj && !timeObj.inHours) {
+      convState.awaiting = "new_slot";
+      return {
+        reply: `الساعة (${timeObj.formatted}) خارج أوقات الدوام الرسمي (10:00 ص – 9:00 م). اختر وقتاً ضمن ساعات العمل:`,
+        options: ["غداً الساعة 11 صباحاً", "غداً الساعة 5:30 مساءً", "الأحد الساعة 7 مساءً"],
+        log: { intent: "reschedule_appointment", validation: "REJECTED_OUT_OF_HOURS", requested_time: timeObj.formatted }
+      };
+    }
+
+    const newDay = dayObj ? dayObj.day : (wantsReschedule ? null : target.day);
+    const newTime = timeObj ? timeObj.formatted : null;
+
+    if (!newDay || !newTime) {
+      convState.awaiting = "new_slot";
+      return {
+        reply: `جاري تعديل حجز (${target.name} — #${target.id}، الموعد الحالي: ${target.day} ${target.time}).\nما هو اليوم والوقت الجديد المناسب لك؟`,
+        options: ["غداً الساعة 5:30 مساءً", "الأحد الساعة 6 مساءً", "الثلاثاء الساعة 11 صباحاً"],
+        log: { intent: "reschedule_appointment", booking_id: target.id, step: "ask_new_slot" }
+      };
+    }
+
+    const conflict = hasSlotConflict(newDay, newTime, target.id);
+    if (conflict) {
+      const alts = suggestAlternativeSlots(newDay);
+      convState.awaiting = "new_slot";
+      return {
+        reply: `عذراً، موعد (${newDay} الساعة ${newTime}) محجوز مسبقاً. المواعيد المتاحة في ${newDay}: ${alts.join(" ، ")}. اختر أحدها:`,
+        options: alts.map(a => `${newDay} الساعة ${a}`),
+        log: { intent: "reschedule_appointment", validation: "CONFLICT_DETECTED", conflict_with: conflict.id, suggested: alts }
+      };
+    }
+
+    target.day = newDay;
+    target.time = newTime;
+    target.status = "updated";
+    convState = { mode: "idle", draft: { service: null, day: null, time: null, name: null }, targetBookingId: null, awaiting: null };
+    renderCRM(target.id);
+    return {
+      reply: `تم تعديل موعدك بنجاح!\n• رقم الحجز: #${target.id}\n• الاسم: ${target.name}\n• القسم: ${target.service}\n• الموعد الجديد: ${target.day} الساعة ${target.time}`,
+      options: ["حجز موعد آخر", "مواعيد العمل"],
+      log: { intent: "reschedule_appointment", booking_id: target.id, new_slot: `${target.day} ${target.time}`, crm_action: "ROW_UPDATED" }
+    };
+  }
+
+  // Lookup existing booking
+  if (wantsLookup) {
+    const ref = extractBookingReference(text, norm);
+    if (ref) {
+      return {
+        reply: `تفاصيل الحجز المسجل:\n• رقم الحجز: #${ref.id}\n• الاسم: ${ref.name}\n• القسم: ${ref.service}\n• الموعد: ${ref.day} الساعة ${ref.time}\n• الحالة: مؤكد`,
+        options: [`تعديل موعد ${ref.name}`, `إلغاء موعد ${ref.name}`],
+        log: { intent: "lookup_booking", booking_id: ref.id, status: "FOUND" }
+      };
+    }
+  }
+
+  // Check if message contains booking entities OR we are already in booking mode
+  const detectedService = extractService(norm);
+  const detectedDay = extractDay(norm);
+  const detectedTime = extractTime(norm);
+  const explicitName = extractExplicitName(text);
+
+  const shouldEnterBooking =
+    convState.mode === "booking" ||
+    wantsBookKeyword ||
+    Boolean(detectedService && (detectedDay || detectedTime || explicitName)) ||
+    Boolean((detectedDay && detectedTime) && !asksHours);
+
+  if (shouldEnterBooking) {
+    const wasAwaitingName = (convState.mode === "booking" && convState.awaiting === "name");
+    convState.mode = "booking";
+
+    if (explicitName) convState.draft.name = explicitName;
+
+    // When awaiting patient name, test for direct name FIRST before day/service keywords (so names like "جمعة السيد" or "خميس العلي" work!)
+    const hasExplicitSlotChange = /(?:^|\s)(يوم|الساعه|ساعه|غير|بدل|خليها)(?=$|\s)/.test(norm);
+    if (wasAwaitingName && !convState.draft.name && !hasExplicitSlotChange) {
+      const directName = cleanCandidateName(text);
+      if (directName) convState.draft.name = directName;
+    }
+
+    if (!wasAwaitingName || hasExplicitSlotChange || !convState.draft.name) {
+      if (detectedService) convState.draft.service = detectedService;
+
+      // Validate Friday
+      if (detectedDay && detectedDay.closed) {
+        convState.awaiting = "slot";
+        return {
+          reply: "العيادة في عطلة رسمية يوم الجمعة. يسعدنا استقبالك من السبت إلى الخميس (10:00 ص – 9:00 م)؛ اختر اليوم والوقت المناسب:",
+          options: ["السبت الساعة 5 مساءً", "الأحد الساعة 6 مساءً", "غداً الساعة 11 صباحاً"],
+          log: { intent: "book_appointment", validation: "REJECTED_FRIDAY_CLOSED", draft: { ...convState.draft } }
+        };
+      }
+      if (detectedDay && !detectedDay.closed) {
+        convState.draft.day = detectedDay.day;
+      }
+
+      // Validate working hours
+      if (detectedTime && !detectedTime.inHours) {
+        convState.awaiting = "slot";
+        return {
+          reply: `الساعة (${detectedTime.formatted}) خارج ساعات عمل العيادة (من 10:00 صباحاً حتى 9:00 مساءً). اختر وقتاً ضمن الدوام:`,
+          options: ["الساعة 11:00 ص", "الساعة 5:00 م", "الساعة 7:30 م"],
+          log: { intent: "book_appointment", validation: "REJECTED_OUT_OF_HOURS", requested_time: detectedTime.formatted }
+        };
+      }
+      if (detectedTime && detectedTime.inHours) {
+        convState.draft.time = detectedTime.formatted;
+      }
+    }
+
+    // Step A: Ask Service if missing
+    if (!convState.draft.service) {
+      convState.awaiting = "service";
+      return {
+        reply: "أهلاً بك! لحجز موعدك بدقة، اختر التخصص أو العيادة المطلوبة:",
+        options: ["علاج طبيعي", "استشارة باطنية", "طب الأسنان", "كشف عام"],
+        log: { intent: "book_appointment", step: "ask_service", draft: { ...convState.draft } }
+      };
+    }
+
+    // Step B: Ask Day & Time if either missing
+    if (!convState.draft.day || !convState.draft.time) {
+      convState.awaiting = "slot";
+      const missingWhat = !convState.draft.day && !convState.draft.time
+        ? "اليوم والساعة المناسبة"
+        : (!convState.draft.day ? `اليوم المناسب (للساعة ${convState.draft.time})` : `الساعة المناسبة ليوم ${convState.draft.day}`);
+      return {
+        reply: `تمام، قسم (${convState.draft.service}). من فضلك حدد ${missingWhat} (من السبت للخميس، 10 ص – 9 م):`,
+        options: convState.draft.day
+          ? ["الساعة 11:00 ص", "الساعة 5:00 م", "الساعة 7:00 م"]
+          : ["غداً الساعة 5:00 م", "الأحد الساعة 6:00 م", "الإثنين الساعة 11:00 ص"],
+        log: { intent: "book_appointment", step: "ask_day_or_time", draft: { ...convState.draft } }
+      };
+    }
+
+    // Step C: Check slot conflict BEFORE asking name or finalizing
+    const conflict = hasSlotConflict(convState.draft.day, convState.draft.time);
+    if (conflict) {
+      const conflictDay = convState.draft.day;
+      const conflictTime = convState.draft.time;
+      convState.draft.time = null;
+      convState.awaiting = "slot";
+      const alts = suggestAlternativeSlots(conflictDay);
+      return {
+        reply: `عذراً، موعد (${conflictDay} الساعة ${conflictTime}) محجوز بالفعل في الجدول.\nأقرب الساعات المتاحة في ${conflictDay}: ${alts.join(" ، ")} — اختر الوقت الأنسب لك:`,
+        options: alts.map(t => `الساعة ${t}`),
+        log: { intent: "book_appointment", validation: "CONFLICT_DETECTED", conflict_with: conflict.id, suggested_slots: alts }
+      };
+    }
+
+    // Step D: Ask Patient Name if missing
+    if (!convState.draft.name) {
+      convState.awaiting = "name";
+      return {
+        reply: wasAwaitingName
+          ? `يرجى كتابة الاسم الشخصي بالحروف (مثال: عمار زناد) لتثبيت حجز (${convState.draft.service} — ${convState.draft.day} ${convState.draft.time}):`
+          : `الموعد متاح (${convState.draft.service} — ${convState.draft.day} الساعة ${convState.draft.time}).\nمن فضلك اكتب اسمك الكريم لتأكيد الحجز في السجل:`,
+        options: [],
+        log: { intent: "book_appointment", step: "ask_patient_name", retry: wasAwaitingName, slot_verified: true, draft: { ...convState.draft } }
+      };
+    }
+
+    // Step E: All 4 slots verified -> Create Booking!
+    const newBooking = {
+      id: "BK-" + (bookingSeq++),
+      name: convState.draft.name,
+      service: convState.draft.service,
+      day: convState.draft.day,
+      time: convState.draft.time,
+      status: "confirmed"
+    };
+    bookings.unshift(newBooking);
+    convState = { mode: "idle", draft: { service: null, day: null, time: null, name: null }, targetBookingId: null, awaiting: null };
+    renderCRM(newBooking.id);
+
+    return {
+      reply: `✅ تم تأكيد حجزك بنجاح يا ${newBooking.name}!\n• رقم الحجز: #${newBooking.id}\n• القسم: ${newBooking.service}\n• الموعد: ${newBooking.day} الساعة ${newBooking.time}\n\nتم تسجيل الموعد في النظام وسيصلك تذكير تلقائي قبل الموعد بساعتين.`,
+      options: [`تعديل موعد ${newBooking.name}`, `إلغاء موعد ${newBooking.name}`, "حجز موعد آخر"],
+      log: {
+        intent: "book_appointment",
+        status: "BOOKING_CONFIRMED",
+        crm_action: "INSERT_ROW",
+        record: newBooking,
+        latency_ms: Math.round(performance.now() - t0) + 240
+      }
+    };
+  }
+
+  // Thanks / Polite closing
+  if (/(شكرا|شكر|تسلم|ممتاز|يعطيك العافيه|جزاك|ثانكس|thanks|thank you)/.test(norm)) {
+    return {
+      reply: "العفو، يسعدني خدمتك دائماً! أنا متاح على مدار الساعة لأي حجز أو تعديل أو استفسار.",
+      options: ["حجز موعد جديد", "الأسعار والتخصصات"],
+      log: { intent: "gratitude", status: "ACKNOWLEDGED" }
+    };
+  }
+
+  // Greeting or General Fallback (NEVER books blindly!)
+  const isGreeting = /(سلام|مرحبا|اهلا|هلا|هاي|صباح|مساء|ازيك|كيفك|الو|hello|hi)/.test(norm);
+  return {
+    reply: isGreeting
+      ? "وعليكم السلام وأهلاً بك في عيادة الشفاء التخصصية! كيف يمكنني مساعدتك اليوم؟\nيمكنك الكتابة بحرية أو اختيار الخدمة المطلوبة:"
+      : "أهلاً بك! يمكنني مساعدتك فوراً في حجز موعد جديد، تعديل أو إلغاء حجز قائم، أو الاستفسار عن الأسعار ومواعيد العمل. اختر ما يناسبك:",
+    options: ["حجز موعد جديد", "الأسعار ومواعيد العمل", "تعديل موعد", "إلغاء موعد"],
+    log: { intent: isGreeting ? "greeting" : "clarification_menu", status: "IDLE_MENU_SHOWN" }
+  };
+}
+
+// ==================== UI & ANIMATION LAYER ====================
+const chatBox = document.getElementById("chatBox");
+const typingEl = document.getElementById("typingIndicator");
+const crmBody = document.getElementById("crmBody");
+const jsonInspector = document.getElementById("jsonInspector");
+const convStateBadge = document.getElementById("convStateBadge");
+const crmCountBadge = document.getElementById("crmCountBadge");
+const waStatus = document.getElementById("waStatus");
+
+function nowTime() {
+  return new Date().toLocaleTimeString("ar-JO", { hour: "2-digit", minute: "2-digit" });
+}
+
+function updateStateBadges() {
+  const modeLabels = {
+    idle: "الحالة: جاهز لاستقبال رسالة",
+    booking: "الحالة: جاري استكمال بيانات الحجز",
+    cancelling: "الحالة: جاري تحديد الحجز للإلغاء",
+    rescheduling: "الحالة: جاري تعديل موعد قائم"
+  };
+  convStateBadge.textContent = modeLabels[convState.mode] || modeLabels.idle;
+  const activeCount = bookings.filter(b => b.status !== "cancelled").length;
+  crmCountBadge.textContent = `${activeCount} مواعيد نشطة`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderCRM(highlightId = null) {
+  crmBody.innerHTML = bookings.map(b => {
+    const stMap = {
+      confirmed: { cls: "st-confirmed", txt: "مؤكد" },
+      updated: { cls: "st-updated", txt: "معدّل" },
+      cancelled: { cls: "st-cancelled", txt: "ملغي" }
+    };
+    const st = stMap[b.status] || stMap.confirmed;
+    const rowCls = b.id === highlightId ? "highlight-new" : "";
+    return `<tr class="${rowCls}">
+      <td><strong>#${escapeHtml(b.id)}</strong></td>
+      <td>${escapeHtml(b.name)}</td>
+      <td>${escapeHtml(b.service)}</td>
+      <td>${escapeHtml(b.day)} — ${escapeHtml(b.time)}</td>
+      <td><span class="badge-st ${st.cls}">${st.txt}</span></td>
+    </tr>`;
+  }).join("");
+  updateStateBadges();
+}
+
+function appendMessage(text, sender, options = []) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg-wrap " + sender;
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg";
+  bubble.textContent = text;
+
+  const meta = document.createElement("div");
+  meta.className = "msg-meta";
+  meta.innerHTML = sender === "user"
+    ? `<span>${nowTime()}</span><span class="ticks">✓✓</span>`
+    : `<span>${nowTime()}</span>`;
+  bubble.appendChild(meta);
+  wrap.appendChild(bubble);
+
+  if (sender === "bot" && options && options.length > 0) {
+    const optsDiv = document.createElement("div");
+    optsDiv.className = "inline-options";
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = opt;
+      btn.onclick = () => handleUserSend(opt);
+      optsDiv.appendChild(btn);
+    });
+    wrap.appendChild(optsDiv);
+  }
+
+  chatBox.insertBefore(wrap, typingEl);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-function pulseNodes(callback) {
-  const ids = ["n1", "n2", "n3", "n4"];
-  ids.forEach((id, idx) => {
+let busy = false;
+function animatePipeline(touchesCRM, doneCallback) {
+  const steps = touchesCRM ? ["n1", "n2", "n3", "n4", "n5"] : ["n1", "n2", "n3", "n5"];
+  ["n1", "n2", "n3", "n4", "n5"].forEach(id => {
+    document.getElementById(id).classList.remove("active", "done");
+  });
+  waStatus.textContent = "يكتب الآن...";
+  typingEl.style.display = "block";
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  steps.forEach((id, i) => {
     setTimeout(() => {
-      ids.forEach(x => document.getElementById(x).classList.remove("active"));
+      steps.forEach(x => document.getElementById(x).classList.remove("active"));
       document.getElementById(id).classList.add("active");
-      if (idx === ids.length - 1) {
+      for (let j = 0; j < i; j++) document.getElementById(steps[j]).classList.add("done");
+
+      if (i === steps.length - 1) {
         setTimeout(() => {
           document.getElementById(id).classList.remove("active");
-          callback();
-        }, 250);
+          document.getElementById(id).classList.add("done");
+          typingEl.style.display = "none";
+          waStatus.textContent = "متصل الآن • رد آلي ذكي 24/7";
+          doneCallback();
+        }, 160);
       }
-    }, idx * 220);
+    }, i * 130);
   });
 }
 
-function handleUserText(text) {
-  addMsg(text, "user");
-  pulseNodes(() => {
-    const t = text.toLowerCase();
-    if (t.includes("مواعيد") || t.includes("العمل") || t.includes("ساعة")) {
-      addMsg("أهلاً بك! مواعيد العيادة يومياً من السبت إلى الخميس، من 10:00 صباحاً حتى 9:00 مساءً. هل تحب أحجز لك موعداً؟", "bot");
-    } else if (t.includes("سعر") || t.includes("كشف") || t.includes("بكام")) {
-      addMsg("رسوم الكشف الأساسي 25 دينار شاملة المتابعة خلال 7 أيام. أرسل اسمك واليوم المناسب لتأكيد الحجز.", "bot");
-    } else if (t.includes("ألغي") || t.includes("تعديل") || t.includes("الغاء")) {
-      addMsg("بالتأكيد، اكتب لي اسمك ورقم الجوال وسأقوم بتحديث أو إلغاء الموعد في النظام فوراً.", "bot");
-    } else {
-      const nameMatch = text.match(/(?:باسم|اسمي|أنا|انا|معك|لـ)\s+([^\s،.؟]+)/);
-      let clientName = nameMatch ? nameMatch[1] : "";
-      if (!clientName) {
-        const cleaned = text.replace(/(احجز|حجز|لي|موعد|كشف|غدا|غداً|اليوم|الساعة|مساء|مساءً|صباحا|صباحاً|[0-9:]+)/g, "").trim();
-        const words = cleaned.split(/\s+/).filter(Boolean);
-        if (words.length >= 1 && words.length <= 2) clientName = words.join(" ");
-      }
-      if (!clientName) clientName = "عميل جديد";
-      const slot = t.includes("5") ? "غداً 5:00 م" : "غداً 4:00 م";
-      addMsg(`تم تأكيد حجزك بنجاح يا ${clientName}!\nالموعد: ${slot}\nتم تسجيل الحجز في الجدول تلقائياً وإرسال تذكير قبل الموعد بساعتين.`, "bot");
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${clientName}</td><td>حجز كشف جديد</td><td>${slot}</td><td><span class="status-ok">مؤكد</span></td>`;
-      crmBody.prepend(tr);
+let busy = false;
+const msgQueue = [];
+
+function handleUserSend(text) {
+  const clean = (text || "").trim();
+  if (!clean) return;
+  if (busy) {
+    msgQueue.push(clean);
+    return;
+  }
+  busy = true;
+  appendMessage(clean, "user");
+
+  const result = processMessage(clean);
+  const touchesCRM = Boolean(result.log && result.log.crm_action);
+
+  animatePipeline(touchesCRM, () => {
+    appendMessage(result.reply, "bot", result.options);
+    jsonInspector.textContent = JSON.stringify({
+      timestamp: new Date().toISOString(),
+      user_input: clean,
+      ...result.log,
+      session_mode: convState.mode,
+      awaiting_slot: convState.awaiting
+    }, null, 2);
+    updateStateBadges();
+    busy = false;
+    if (msgQueue.length > 0) {
+      const next = msgQueue.shift();
+      handleUserSend(next);
     }
   });
 }
 
-function sendQuick(txt) { handleUserText(txt); }
+function sendQuick(txt) { handleUserSend(txt); }
 function sendTyped() {
   const inp = document.getElementById("msgInput");
   const val = inp.value.trim();
   if (!val) return;
   inp.value = "";
-  handleUserText(val);
+  handleUserSend(val);
 }
 
-addMsg("مرحباً بك في المساعد الذكي للعيادة! كيف يمكنني مساعدتك اليوم؟ (استفسار، أسعار، أو حجز موعد)", "bot");
+function exportBookingsCSV() {
+  const header = "BookingID,PatientName,Service,Day,Time,Status\n";
+  const rows = bookings.map(b => `${b.id},${b.name},${b.service},${b.day},${b.time},${b.status}`).join("\n");
+  const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "clinic_whatsapp_bookings.csv";
+  a.click();
+}
+
+function resetSimulator() {
+  bookings = INITIAL_BOOKINGS.map(b => ({ ...b }));
+  bookingSeq = 103;
+  convState = { mode: "idle", draft: { service: null, day: null, time: null, name: null }, targetBookingId: null, awaiting: null };
+  Array.from(chatBox.querySelectorAll(".msg-wrap")).forEach(el => el.remove());
+  renderCRM();
+  jsonInspector.textContent = "// تم إعادة ضبط المحادثة وقاعدة البيانات التجريبية.";
+  appendMessage(
+    "مرحباً بك في عيادة الشفاء التخصصية! 👋\nأنا المساعد الذكي المتصل عبر WhatsApp Cloud API و n8n.\n\nيمكنني حجز موعد جديد، فحص المواعيد المتاحة، تعديل أو إلغاء حجزك، أو الإجابة عن الأسعار ومواعيد العمل.",
+    "bot",
+    ["حجز موعد جديد", "الأسعار ومواعيد العمل", "تعديل موعد", "إلغاء موعد"]
+  );
+}
+
+resetSimulator();
 </script>
 </body>
 </html>
