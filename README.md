@@ -5,6 +5,15 @@
 
 ---
 
+## Live Interactive Demos
+
+- **WhatsApp AI & n8n Booking Simulator (Interactive):** [https://amarzenad-dot.github.io/amar-zenad-portfolio/08-live-whatsapp-ai-agent/](https://amarzenad-dot.github.io/amar-zenad-portfolio/08-live-whatsapp-ai-agent/)
+- **Accounting & Sales Dashboard (Interactive):** [https://amarzenad-dot.github.io/amar-zenad-portfolio/06-live-sales-dashboard/](https://amarzenad-dot.github.io/amar-zenad-portfolio/06-live-sales-dashboard/)
+- **PDF Invoice Auditor Simulator (Interactive):** [https://amarzenad-dot.github.io/amar-zenad-portfolio/07-live-invoice-auditor/](https://amarzenad-dot.github.io/amar-zenad-portfolio/07-live-invoice-auditor/)
+- **Responsive Arabic Clinic Landing Page:** [https://amarzenad-dot.github.io/amar-zenad-portfolio/05-responsive-clinic-landing-page/](https://amarzenad-dot.github.io/amar-zenad-portfolio/05-responsive-clinic-landing-page/)
+
+---
+
 ## Featured Projects
 
 ### 1. WhatsApp AI Sales & Support Agent + Google Sheets CRM (`n8n`)
