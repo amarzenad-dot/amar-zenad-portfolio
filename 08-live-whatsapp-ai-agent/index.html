@@ -287,8 +287,14 @@ function handleUserText(text) {
     } else if (t.includes("ألغي") || t.includes("تعديل") || t.includes("الغاء")) {
       addMsg("بالتأكيد، اكتب لي اسمك ورقم الجوال وسأقوم بتحديث أو إلغاء الموعد في النظام فوراً.", "bot");
     } else {
-      const nameMatch = text.match(/باسم\s+([^\s،]+)/);
-      const clientName = nameMatch ? nameMatch[1] : "عميل جديد";
+      const nameMatch = text.match(/(?:باسم|اسمي|أنا|انا|معك|لـ)\s+([^\s،.؟]+)/);
+      let clientName = nameMatch ? nameMatch[1] : "";
+      if (!clientName) {
+        const cleaned = text.replace(/(احجز|حجز|لي|موعد|كشف|غدا|غداً|اليوم|الساعة|مساء|مساءً|صباحا|صباحاً|[0-9:]+)/g, "").trim();
+        const words = cleaned.split(/\s+/).filter(Boolean);
+        if (words.length >= 1 && words.length <= 2) clientName = words.join(" ");
+      }
+      if (!clientName) clientName = "عميل جديد";
       const slot = t.includes("5") ? "غداً 5:00 م" : "غداً 4:00 م";
       addMsg(`تم تأكيد حجزك بنجاح يا ${clientName}!\nالموعد: ${slot}\nتم تسجيل الحجز في الجدول تلقائياً وإرسال تذكير قبل الموعد بساعتين.`, "bot");
       const tr = document.createElement("tr");
